@@ -143,7 +143,7 @@ class Boy:
         self.RUN=Run(self)
         self.AutoRun=AutoRun(self)
         self.state_machine = StateMachine(
-            self.AutoRun, #초기상태
+            self.IDLE, #초기상태
             {
                 self.SLEEP: {space_down: self.IDLE},
                 self.IDLE: {right_down:self.RUN,left_down:self.RUN,right_up:self.RUN,left_up:self.RUN,time_out:self.SLEEP, keydown_a:self.AutoRun},
