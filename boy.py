@@ -48,9 +48,11 @@ class AutoRun:
     def enter(self,e):
         if keydown_a(e):
             if self.boy.x>790:
-                self.boy.face_dir=-1
+                self.boy.dir=self.boy.face_dir=-1
             elif self.boy.x<10:
-                self.boy.face_dir=1
+                self.boy.dir=self.boy.face_dir=1
+        if self.boy.dir==0:
+            self.boy.dir= self.boy.face_dir
         self.boy.wait_run_start_time = get_time()
     def exit(self,e):
         pass
@@ -58,6 +60,12 @@ class AutoRun:
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
         self.boy.x += self.boy.dir * 10
+        if self.boy.x > 790:
+            self.boy.x = 790
+            self.boy.dir = self.boy.face_dir = -1
+        elif self.boy.x < 10:
+            self.boy.x = 10
+            self.boy.dir = self.boy.face_dir = 1
         if get_time() - self.boy.wait_run_start_time > 5.0:
             # TIME_OUT 이벤트 발생
             self.boy.state_machine.handle_state_event(('Run_TIME_OUT', 0))
