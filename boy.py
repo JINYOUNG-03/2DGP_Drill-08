@@ -5,7 +5,7 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT, SDLK
 
 from state_machine import StateMachine
 
-#이벤트 체크 함수
+#이벤트 체크 함수 #완성 ~~
 def time_out(e):
     return e[0]=='TIME_OUT'
 def space_down(e): #e가 space key input 인가를 확인 T/F 넘겨주는 함수
