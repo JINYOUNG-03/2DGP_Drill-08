@@ -1,7 +1,7 @@
 from email.quoprimime import body_check
 
 from pico2d import load_image, get_time
-from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
+from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT, SDLK_a
 
 from state_machine import StateMachine
 
@@ -20,6 +20,8 @@ def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
 def run_time_out(e):
     return e[0]=='Run_TIME_OUT'
+def keydown_a(e):
+    return e[0]=='INPUT' and e[1].type==SDL_KEYDOWN and e[1].key==SDLK_a
 class Sleep:
 
     def __init__(self, boy):
@@ -45,9 +47,12 @@ class AutoRun:
 
     def enter(self,e):
         self.boy.wait_run_start_time = get_time()
+    def exit(self,e):
+        pass
+
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        if get_time() - self.boy.wait_start_time > 5.0:
+        if get_time() - self.boy.wait_run_start_time > 5.0:
             # TIME_OUT 이벤트 발생
             self.boy.state_machine.handle_state_event(('Run_TIME_OUT', 0))
     def draw(self):
@@ -101,7 +106,7 @@ class Idle:
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        if get_time() - self.boy.wait_start_time > 5.0:
+        if get_time() - self.boy.wait_start_time > 2.0:
             #TIME_OUT 이벤트 발생
             self.boy.state_machine.handle_state_event(('TIME_OUT',0))
     def draw(self):
@@ -124,12 +129,12 @@ class Boy:
         self.RUN=Run(self)
         self.AutoRun=AutoRun(self)
         self.state_machine = StateMachine(
-            self.IDLE, #초기상태
+            self.AutoRun, #초기상태
             {
                 self.SLEEP: {space_down: self.IDLE},
                 self.IDLE: {right_down:self.RUN,left_down:self.RUN,right_up:self.RUN,left_up:self.RUN,time_out:self.SLEEP},
-                self.RUN:{right_up:self.IDLE, left_up:self.IDLE,right_down:self.IDLE,left_down:self.IDLE}
-                self.AutoRun:{run_time_out:self.AutoRun}
+                self.RUN:{right_up:self.IDLE, left_up:self.IDLE,right_down:self.IDLE,left_down:self.IDLE},
+                self.AutoRun:{run_time_out:self.IDLE}
             }
         )
 
